@@ -30,11 +30,3 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        with:
-          args: >
-            -Dsonar.projectKey=SebastianAsprino_jobfilter
-            -Dsonar.sources=src,scripts
-            -Dsonar.tests=src
-            -Dsonar.test.inclusions=**/*.test.ts
-            -Dsonar.exclusions=**/*.test.ts
-            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
