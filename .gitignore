@@ -7,3 +7,7 @@ build/
 # datos locales: tu base y tu perfil (para un perfil nuevo ver README.md)
 data/
 profile/
+
+# análisis de SonarQube
+coverage/
+.scannerwork/
