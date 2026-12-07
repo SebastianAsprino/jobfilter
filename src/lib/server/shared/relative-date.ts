@@ -36,7 +36,8 @@ export function parsePublishedDate(text: string, now = new Date()): PublishedDat
 	if (/\b(hoy|ahora|recien)\b/.test(t)) return { date: atNoon(now.getTime()), approximate: false };
 	if (/\bayer\b/.test(t)) return { date: atNoon(now.getTime() - DAY), approximate: false };
 
-	const relative = t.match(/(hace\s+)?(mas de\s+)?(\d+|un|una)\s+(minuto|hora|dia|semana|mes)/);
+	// normalizeText ya dejó un solo espacio entre palabras
+	const relative = t.match(/(hace )?(mas de )?\b(\d+|un|una) (minuto|hora|dia|semana|mes)/);
 	if (relative && (relative[1] || relative[2])) {
 		const amount = /^\d+$/.test(relative[3]) ? Number(relative[3]) : 1;
 		return {

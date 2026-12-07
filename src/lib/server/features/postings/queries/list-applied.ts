@@ -18,13 +18,13 @@ export type AppliedPosting = {
 	match: Match;
 };
 
+const NO_APPLIED_FILTERS: AppliedFilters = { ...NO_FILTERS, text: null };
+
 /**
  * Vacantes a las que aplicaste, de la más reciente a la más vieja. El texto se busca en el
  * título, la empresa, la ubicación y la descripción, sin tildes y con todas las palabras.
  */
-export function listApplied(
-	filters: AppliedFilters = { ...NO_FILTERS, text: null }
-): AppliedPosting[] {
+export function listApplied(filters: AppliedFilters = NO_APPLIED_FILTERS): AppliedPosting[] {
 	const words = filters.text ? normalizeText(filters.text).split(/\s+/).filter(Boolean) : [];
 
 	return db

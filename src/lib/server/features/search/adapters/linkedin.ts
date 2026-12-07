@@ -12,7 +12,7 @@ const MAX_PAGES = 2; // ordena por relevancia: las primeras 20 son las que impor
 // f_WT (tipo de lugar de trabajo): 2 = remoto
 const REMOTE = '2';
 
-const clean = (html: string) => decodeEntities(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const clean = (html: string) => decodeEntities(html.replace(/<[^<>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 export function parseSearchPage(html: string, modality?: Modality): RawPosting[] {
 	const postings: RawPosting[] = [];

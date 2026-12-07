@@ -14,7 +14,8 @@ export function lastActivity(platform: string): string | null {
 		.where(eq(runs.platform, platform))
 		.get();
 	const times = [row?.started, row?.finished].filter((t): t is string => !!t);
-	return times.length ? times.sort().at(-1)! : null;
+	// fechas ISO: comparar como texto da el orden cronológico
+	return times.reduce<string | null>((latest, t) => (latest === null || t > latest ? t : latest), null);
 }
 
 /**

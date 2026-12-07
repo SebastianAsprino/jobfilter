@@ -40,10 +40,10 @@ export function siteFor(country: string): string | null {
 export function slug(text: string): string {
 	return normalizeText(text)
 		.replace(/[^a-z0-9#+]+/g, '-')
-		.replace(/^-+|-+$/g, '');
+		.replace(/^-|-$/g, ''); // el replace anterior ya dejó un solo guion por tramo
 }
 
-const clean = (html: string) => decodeEntities(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const clean = (html: string) => decodeEntities(html.replace(/<[^<>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 export function parseSearchPage(html: string, origin: string, now = new Date()): { postings: RawPosting[]; total: number } {
 	const total = Number(html.match(/<h1 class="title_page"[^>]*>\s*<span class="fwB">\s*([\d.]+)/)?.[1].replace(/\./g, '') ?? 0);
