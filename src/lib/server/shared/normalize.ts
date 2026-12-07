@@ -42,7 +42,7 @@ const NAMED_ENTITIES: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', g
 export function decodeEntities(text: string): string {
 	return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
 		if (code[0] === '#') {
-			const n = code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+			const n = code[1] === 'x' || code[1] === 'X' ? Number.parseInt(code.slice(2), 16) : Number.parseInt(code.slice(1), 10);
 			return Number.isNaN(n) ? entity : String.fromCodePoint(n);
 		}
 		return NAMED_ENTITIES[code.toLowerCase()] ?? entity;
@@ -53,7 +53,7 @@ export function htmlToText(html: string): string {
 	return decodeEntities(
 		html
 			.replace(/<(br|\/p|\/li|\/h\d)[^>]*>/gi, '\n')
-			.replace(/<[^>]+>/g, ' ')
+			.replace(/<[^<>]+>/g, ' ')
 	)
 		.replace(/[ \t]+/g, ' ')
 		.replace(/\n\s*\n+/g, '\n')

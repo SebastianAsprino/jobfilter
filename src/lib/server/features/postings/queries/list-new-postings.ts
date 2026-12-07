@@ -59,7 +59,7 @@ export function listNewPostings(filters: ListFilters = NO_FILTERS): NewPosting[]
 	const best = new Map<number, { bestId: number; total: number }>();
 	for (const [companyId, list] of Map.groupBy(rows, (p) => p.companyId)) {
 		if (companyId === null || list.length < 2) continue;
-		const top = list.reduce((a, b) => ((b.match.score ?? -1) > (a.match.score ?? -1) ? b : a));
+		const top = list.reduce((a, b) => ((b.match.score ?? -1) > (a.match.score ?? -1) ? b : a), list[0]);
 		const worthIt = top.match.level === 'verde' || top.match.level === 'naranja';
 		best.set(companyId, { bestId: worthIt ? top.id : -1, total: list.length });
 	}

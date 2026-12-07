@@ -177,7 +177,7 @@ function groupConfidential(): void {
 }
 
 function createPublisher(v: Vacancy): number {
-	const first = v.postings.reduce((a, b) => (b.id < a.id ? b : a));
+	const first = v.postings.reduce((a, b) => (b.id < a.id ? b : a), v.postings[0]);
 	return db
 		.insert(companies)
 		.values({ name: `Empresa confidencial: "${first.title}"`, normalizedName: `${CONFIDENTIAL}${first.id}` })

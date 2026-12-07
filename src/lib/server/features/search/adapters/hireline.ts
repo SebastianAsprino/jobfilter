@@ -16,7 +16,7 @@ const OPEN_REGIONS = ['latam', 'latinoamerica', 'america latina', 'global', 'mun
 
 export type Card = RawPosting & { summary: string };
 
-const clean = (html: string) => decodeEntities(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const clean = (html: string) => decodeEntities(html.replace(/<[^<>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 export function parseListing(html: string, now = new Date()): Card[] {
 	const cards: Card[] = [];

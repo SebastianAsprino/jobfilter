@@ -34,6 +34,15 @@ export function cityId(places: Place[], city: string): string | null {
 	return found?.id ?? null;
 }
 
+const AGENCY_CODE = /^\d{6,}-\d+$/;
+
+/** Algunas agencias le agregan su código interno al título: "Desarrollador/a PHP 1626256994-158". */
+function withoutAgencyCode(title: string): string {
+	const t = title.trim();
+	const cut = t.lastIndexOf(' ');
+	return cut > 0 && AGENCY_CODE.test(t.slice(cut + 1)) ? t.slice(0, cut).trim() : t;
+}
+
 /**
  * La búsqueda por modalidad decide si es remota; en la de la ciudad `isRemote` distingue
  * híbrido de presencial.
@@ -43,8 +52,7 @@ export function toPosting(job: Job, remote: boolean): RawPosting {
 	return {
 		externalId: String(job.id),
 		url: `${ORIGIN}/empleos/${job.jobSlug}`,
-		// algunas agencias le agregan su código interno al título: "Desarrollador/a PHP 1626256994-158"
-		title: job.title.replace(/\s+\d{6,}-\d+$/, '').trim(),
+		title: withoutAgencyCode(job.title),
 		company: job.confidential || !job.companyName ? null : job.companyName.trim(),
 		location: job.cities.join(', ') || undefined,
 		modality,
