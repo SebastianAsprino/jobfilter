@@ -19,12 +19,21 @@ export type Job = {
 	company: { name: string; confidential: boolean };
 	city: { name: string } | null;
 	all_countries: { name: string }[];
-	location_type: { code: string; generic_code: string };
+	// a veces viene null (visto con ciudad "Remote" y sin países)
+	location_type: { code: string; generic_code: string } | null;
 	main_skills: { name: string }[];
 };
 
 // generic_code: R = remoto (RA en cualquier lugar, RC en el país), H = híbrido, OS = presencial
 const MODALITY: Record<string, Modality> = { R: 'remoto', H: 'hibrido', OS: 'presencial' };
+
+/** Sin `location_type`, la ciudad "Remote" es lo único que dice que es remoto. */
+const remoteCity = (job: Job) => job.city?.name === 'Remote';
+
+function modality(job: Job): Modality | undefined {
+	if (job.location_type) return MODALITY[job.location_type.generic_code];
+	return remoteCity(job) ? 'remoto' : undefined;
+}
 
 export function toPosting(job: Job): RawPosting {
 	const published = job.last_activated_at ?? job.created_at;
@@ -33,8 +42,8 @@ export function toPosting(job: Job): RawPosting {
 		url: `${JOB_PAGE}/${job.url}`,
 		title: decodeEntities(job.title).trim(),
 		company: job.company.confidential ? null : job.company.name.trim(),
-		location: job.city?.name === 'Remote' ? 'Remoto' : job.city?.name,
-		modality: MODALITY[job.location_type.generic_code],
+		location: remoteCity(job) ? 'Remoto' : job.city?.name,
+		modality: modality(job),
 		// "fecha de activación": si la empresa reactiva la vacante, cuenta como republicación
 		publishedAt: new Date(`${published.slice(0, 10)}T12:00:00Z`),
 		publishedRaw: published.slice(0, 10)
@@ -43,10 +52,11 @@ export function toPosting(job: Job): RawPosting {
 
 /** Remoto en cualquier lugar o en tu país; presencial/híbrido en tu ciudad. */
 function wanted(job: Job, where: Location): boolean {
-	const code = job.location_type.code;
+	const code = job.location_type?.code;
 	if (code === 'RA') return true;
-	// remoto en el país: si no lista países no se sabe cuál, se deja pasar
-	if (code === 'RC') {
+	// remoto en el país: si no lista países no se sabe cuál, se deja pasar (igual sin
+	// `location_type` y con ciudad "Remote")
+	if (code === 'RC' || (!code && remoteCity(job))) {
 		const countries = job.all_countries.map((c) => normalizeText(c.name));
 		return !countries.length || countries.includes(normalizeText(where.country));
 	}

@@ -27,6 +27,12 @@ describe('toPosting', () => {
 		expect(toPosting(job('62862')).modality).toBe('presencial');
 		expect(toPosting(job('60859')).company).toBeNull();
 	});
+
+	test('sin location_type no revienta: con ciudad "Remote" es remoto', () => {
+		const sinTipo = { ...job('57921'), location_type: null };
+		expect(toPosting(sinTipo)).toMatchObject({ location: 'Remoto', modality: 'remoto' });
+		expect(toPosting({ ...job('62862'), location_type: null }).modality).toBeUndefined();
+	});
 });
 
 describe('search', () => {
@@ -42,6 +48,17 @@ describe('search', () => {
 	test('filtra por palabra clave con título y habilidades', async () => {
 		expect(await run('backend developer')).toEqual(['57920']);
 		expect(await run('mobile development')).toEqual(expect.arrayContaining(['57876', '57878']));
+	});
+
+	test('sin location_type: remoto entra, de otra ciudad queda fuera', async () => {
+		const original = [...jobs];
+		jobs.splice(0, jobs.length, ...original.map((j) => ({ ...j, location_type: null })));
+		try {
+			expect(await run('full-stack java')).toEqual(['57921']);
+			expect(await run('graphic designer')).toEqual([]);
+		} finally {
+			jobs.splice(0, jobs.length, ...original);
+		}
 	});
 
 	test('presencial de otra ciudad queda fuera; híbrido en tu ciudad entra', async () => {

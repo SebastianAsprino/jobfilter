@@ -17,7 +17,8 @@ export type Offer = {
 	name: string;
 	public_url: string;
 	published_at: string;
-	work_modality: { id: number; label: string };
+	// a veces viene null: no se sabe si es remota
+	work_modality: { id: number; label: string } | null;
 	country: { name: string | null } | null;
 	city: { name: string | null } | null;
 	business: { name: string | null } | null;
@@ -52,7 +53,7 @@ export function toPosting(offer: Offer): RawPosting {
 		title: decodeEntities(offer.name).trim(),
 		company: offer.is_confidential || !offer.business?.name ? null : offer.business.name.trim(),
 		location: [city, country].filter(Boolean).join(', ') || undefined,
-		modality: MODALITY[offer.work_modality.id],
+		modality: offer.work_modality ? MODALITY[offer.work_modality.id] : undefined,
 		// `description` viene vacío o "<p>null</p>": lo útil está en responsabilidades y requisitos
 		description: [offer.responsibility, offer.requirement].map(plain).filter(Boolean).join('\n\n') || undefined,
 		publishedAt: new Date(offer.published_at),
@@ -60,10 +61,16 @@ export function toPosting(offer: Offer): RawPosting {
 	};
 }
 
-/** Remoto global; remoto local en tu país; presencial o híbrido en tu ciudad. */
+/**
+ * Remoto global; remoto local en tu país; presencial o híbrido en tu ciudad. Sin modalidad:
+ * en tu país, y en tu ciudad si la trae.
+ */
 function wanted(offer: Offer, where: Location): boolean {
-	if (offer.work_modality.id === REMOTE_GLOBAL) return true;
-	if (offer.work_modality.id === REMOTE_LOCAL) return normalizeText(offer.country?.name ?? '') === normalizeText(where.country);
+	const modality = offer.work_modality?.id;
+	const inCountry = normalizeText(offer.country?.name ?? '') === normalizeText(where.country);
+	if (modality === REMOTE_GLOBAL) return true;
+	if (modality === REMOTE_LOCAL) return inCountry;
+	if (modality === undefined) return inCountry && (!offer.city?.name || samePlace(offer.city.name, where.city));
 	return samePlace(offer.city?.name ?? '', where.city);
 }
 

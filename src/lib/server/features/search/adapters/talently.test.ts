@@ -36,16 +36,21 @@ describe('toPosting', () => {
 	test('una empresa confidencial no se guarda como empresa', () => {
 		expect(byId(51368).company).toBeNull();
 	});
+
+	test('sin work_modality no revienta y la modalidad queda sin definir', () => {
+		const offer = offers.find((o) => o.id === 51389)!;
+		expect(toPosting({ ...offer, work_modality: null }).modality).toBeUndefined();
+	});
 });
 
 describe('search', () => {
-	const setup = () => {
+	const setup = (data = response) => {
 		let requests = 0;
 		const client = {
 			...createClient({ min: 0, max: 0 }),
 			json: async <T>() => {
 				requests++;
-				return response as T;
+				return data as T;
 			}
 		};
 		const run = async (term: string, country = 'Colombia', city = 'Barranquilla') => {
@@ -68,6 +73,21 @@ describe('search', () => {
 		expect(await run('guest experience', 'Perú', 'Lima')).toEqual([]);
 		expect(await run('context marketing')).toEqual([]);
 		expect(await run('context marketing', 'Perú', 'Lima')).toEqual(['51395']);
+	});
+
+	test('sin work_modality: entra solo si es de tu país (y tu ciudad, si la trae)', async () => {
+		const base = offers.find((o) => o.id === 51389)!;
+		const sinModalidad = (country: string, city: string | null) => ({
+			...base,
+			work_modality: null,
+			country: { name: country },
+			city: city ? { name: city } : null
+		});
+		const withOffer = (offer: Offer) => ({ ...response, result: { ...response.result, data: [offer] } });
+		expect(await setup(withOffer(sinModalidad('Mexico', null))).run('fullstack')).toEqual([]);
+		expect(await setup(withOffer(sinModalidad('Colombia', null))).run('fullstack')).toEqual(['51389']);
+		expect(await setup(withOffer(sinModalidad('Colombia', 'Medellín'))).run('fullstack')).toEqual([]);
+		expect(await setup(withOffer(sinModalidad('Colombia', 'Barranquilla'))).run('fullstack')).toEqual(['51389']);
 	});
 
 	test('una sola petición por búsqueda, aunque haya varias palabras clave', async () => {
